@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Habit Tracker Maker – free printable monthly habit tracker</title>
+<meta name="description" content="Make a free monthly habit tracker: add up to 10 habits, tick days on screen (saved in your browser) or print it as a PDF.">
+<style>
+:root{--b:#5B3DF5;--a:#FF7A59;--soft:#f1eefe;--ink:#1f2333;--mu:#5f6368;--ln:#e3e5ea;--bg:#f7f7fa}
+*{box-sizing:border-box}body{margin:0;font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+.c{max-width:900px;margin:0 auto;padding:22px 16px 40px}h1{font-size:1.65rem;line-height:1.25;margin:.2em 0 .25em;color:var(--b)}
+.lead{color:var(--mu);margin:0 0 16px}.card{background:#fff;border:1px solid var(--ln);border-radius:14px;padding:18px;margin:0 0 14px}
+label{display:block;font-weight:600;font-size:.92rem;margin:0 0 6px}.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;align-items:end}
+input,select,textarea{width:100%;padding:10px 12px;font:inherit;border:1px solid #cfd4dc;border-radius:9px;background:#fff}textarea{min-height:120px}
+input:focus,select:focus,textarea:focus,button:focus{outline:2px solid var(--b);outline-offset:1px}
+button{font:inherit;font-weight:700;border:0;border-radius:9px;padding:10px 16px;cursor:pointer;background:var(--b);color:#fff}button.ghost{background:var(--soft);color:var(--b)}
+.big{font-size:2.1rem;font-weight:800;color:var(--b);line-height:1.15}.note{font-size:.88rem;color:var(--mu)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:10px}.stat{background:var(--soft);border-radius:10px;padding:10px 12px}.stat b{display:block;font-size:1.2rem}
+.wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:.92rem}th,td{padding:7px 8px;border:1px solid var(--ln);text-align:left}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.best td{background:#e9f7ee;font-weight:700}
+a{color:var(--b)}.btn{display:inline-block;background:var(--b);color:#fff;text-decoration:none;font-weight:700;padding:10px 16px;border-radius:9px}.btn.alt{background:var(--a);color:#2a1a00}
+.foot{font-size:.88rem;color:var(--mu);text-align:center;margin-top:18px}.hide{display:none}
+@media print{.noprint{display:none!important}body{background:#fff}.card{border:0;padding:0}.c{max-width:none;padding:0}}
+#g th,#g td{text-align:center;padding:4px 2px;min-width:22px}#g td.h{text-align:left;min-width:140px;padding:4px 8px}#g td.k{cursor:pointer}#g td.on{background:var(--b);color:#fff}#g .del{background:none;color:#b3261e;padding:0 4px}
+</style>
+</head>
+<body>
+<div class="c">
+<h1>✅ Habit Tracker Maker</h1>
+<p class="lead">Add your habits, tick each day you do them – on screen or on paper. Your ticks are saved in your browser, and the tracker prints on one page.</p>
+<div class="card noprint"><div class="row">
+<div><label for="y">Year</label><input id="y" type="number" min="2000" max="2100" value="2027"></div>
+<div><label for="m">Month</label><select id="m"></select></div>
+<div style="grid-column:span 2"><label for="hn">Add a habit</label><input id="hn" placeholder="e.g. Drink 8 glasses of water" maxlength="40"></div>
+<div><button id="add" type="button">Add</button></div><div><button class="ghost" id="pr" type="button">Print / PDF</button></div></div></div>
+<div class="card"><b id="ttl"></b><div class="wrap" style="margin-top:8px"><table id="g"></table></div><p class="note" id="sum"></p></div>
+<div class="card noprint"><b>From Amezly</b><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><a class="btn" href="https://amezly.com/shop/">Printable planners & downloads</a> <a class="btn alt" href="https://amezly.com/">Amezly home</a> </div></div>
+<p class="foot">Free open-source tool by <a href="https://amezly.com/">Amezly</a>. <a class="noprint" href="https://github.com/krisikart-design/habit-tracker-maker">Code on GitHub</a></p>
+</div>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)},MN=["January","February","March","April","May","June","July","August","September","October","November","December"],K="amezly-habits-v1",S={};
+MN.forEach(function(n,i){var o=document.createElement("option");o.value=i;o.textContent=n;$("m").appendChild(o)});$("m").value=new Date().getMonth();$("y").value=new Date().getFullYear();
+try{S=JSON.parse(localStorage.getItem(K))||{}}catch(e){}if(!S.habits)S={habits:["Wake up by 6 am","Read 20 pages","Walk 30 minutes"],ticks:{}};
+function key(){return $("y").value+"-"+$("m").value}function save(){localStorage.setItem(K,JSON.stringify(S))}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function draw(){var y=+$("y").value,m=+$("m").value,n=new Date(y,m+1,0).getDate(),t=S.ticks[key()]||{},h="<tr><th>Habit</th>";for(var d=1;d<=n;d++)h+="<th>"+d+"</th>";h+="<th>✓</th><th class=noprint></th></tr>";var tot=0;
+S.habits.forEach(function(x,i){var c=0;h+="<tr><td class=h>"+esc(x)+"</td>";for(var d=1;d<=n;d++){var on=t[i+"-"+d];if(on)c++;h+='<td class="k'+(on?" on":"")+'" data-k="'+i+"-"+d+'">'+(on?"✓":"")+"</td>";}tot+=c;h+="<td>"+c+"</td><td class=noprint><button class=del data-i="+i+">×</button></td></tr>";});
+$("g").innerHTML=h;$("ttl").textContent="Habit tracker – "+MN[m]+" "+y;$("sum").textContent=S.habits.length?"Done "+tot+" of "+S.habits.length*n+" habit-days ("+Math.round(tot/(S.habits.length*n)*100)+"%).":"Add a habit to start.";}
+$("g").addEventListener("click",function(e){var k=e.target.dataset.k,i=e.target.dataset.i;if(k){var t=S.ticks[key()]=S.ticks[key()]||{};t[k]=!t[k];save();draw();}if(i!=null){S.habits.splice(+i,1);S.ticks={};save();draw();}});
+$("add").addEventListener("click",function(){var v=$("hn").value.trim();if(v&&S.habits.length<10){S.habits.push(v);$("hn").value="";save();draw();}});
+$("hn").addEventListener("keydown",function(e){if(e.key==="Enter")$("add").click()});$("pr").addEventListener("click",function(){window.print()});
+document.addEventListener("change",draw);draw();
+})();
+</script>
+</body>
+</html>
